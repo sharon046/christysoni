@@ -1,138 +1,133 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Download, Github, Instagram, Linkedin, Mail,
-  Menu, Moon, Pause, Phone, Play, Sun, X,
+  ArrowRight, ArrowUp, Boxes, BriefcaseBusiness, Download, Github, House, Instagram, Linkedin, Mail,
+  Moon, Network, Pause, Phone, Play, Sun, UserRound,
 } from 'lucide-react'
-import { MotionConfig, motion } from 'framer-motion'
-import { SakuraRain } from 'sakura-rain/react'
-import HeroPortrait from './HeroPortrait.jsx'
-import ScrollSculpture from './ScrollSculpture.jsx'
-import useScrollDepth from './useScrollDepth.js'
-import { contact } from './content.js'
+import Field from './Field.jsx'
 import Sections from './Sections.jsx'
+import { contact } from './content.js'
+import { clamp, ease, onFrame, stage, useMedia, useScrollEffect } from './motion.js'
+import portrait from './assets/portrait.webp'
 
-const navigation = ['Home', 'About', 'Experience', 'Projects', 'Skills']
-const preferences = window.matchMedia('(prefers-reduced-motion: reduce)')
-const connect = [
-  { label: 'LinkedIn', icon: Linkedin, href: contact.linkedin },
-  { label: 'GitHub', icon: Github, href: contact.github },
-  { label: 'Instagram @quartz_chris_tal', icon: Instagram, href: contact.instagram },
-  { label: 'Email', icon: Mail, href: 'mailto:' + contact.email },
+const navigation = [
+  ['home', 'Home', House],
+  ['about', 'About', UserRound],
+  ['experience', 'Experience', BriefcaseBusiness],
+  ['projects', 'Projects', Boxes],
+  ['skills', 'Skills', Network],
+  ['contact', 'Contact', Mail],
 ]
+const socials = [
+  ['LinkedIn', Linkedin, contact.linkedin],
+  ['GitHub', Github, contact.github],
+  ['Instagram @quartz_chris_tal', Instagram, contact.instagram],
+  ['Email', Mail, 'mailto:' + contact.email],
+]
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-function Header({ light, onToggle }) {
-  const [open, setOpen] = useState(false)
+function useCurrentSection() {
   const [current, setCurrent] = useState('home')
-  const [scrolled, setScrolled] = useState(false)
-  const menu = useRef(null)
   useEffect(() => {
-    const sections = [...document.querySelectorAll('[data-section]')]
-    function update() {
-      const visible = sections.filter(s => s.getBoundingClientRect().top <= window.innerHeight * .33)
-      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 5
-      setCurrent(atEnd ? 'contact' : visible.at(-1)?.id || 'home')
-      setScrolled(window.scrollY > 32)
-    }
-    function dismiss(e) {
-      if (e.key === 'Escape') {
-        setOpen(false)
-        menu.current.focus()
-      }
-    }
-    function resize() {
-      if (window.innerWidth > 840) setOpen(false)
-      update()
-    }
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', resize)
-    if (open) {
-      window.addEventListener('keydown', dismiss)
-      document.querySelector('#navigation a').focus({ preventScroll: true })
-    }
-    return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', resize)
-      window.removeEventListener('keydown', dismiss)
-    }
-  }, [open])
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) setCurrent(entry.target.id)
+    }, { rootMargin: '-45% 0px -54%' })
+    for (const [id] of navigation) observer.observe(document.getElementById(id))
+    return () => observer.disconnect()
+  }, [])
+  return current
+}
 
+function Links({ current, dock }) {
+  return navigation.map(([id, name, Icon]) => (
+    <a key={id} href={'#' + id} aria-label={dock ? name : undefined} aria-current={current === id ? 'location' : undefined}>
+      {dock && <Icon size={21} aria-hidden="true" />}<span>{name}</span>
+    </a>
+  ))
+}
+
+function Header({ light, onTheme, animate, onAnimate, desk, current }) {
+  const bar = useRef(null)
+  useEffect(() => {
+    if (!animate) return
+    return onFrame(({ y, vh }) => {
+      bar.current.style.transform = `scaleX(${clamp(y / (document.documentElement.scrollHeight - vh))})`
+    })
+  }, [animate])
+  const motionLabel = animate ? 'Pause animations' : 'Play animations'
+  const themeLabel = light ? 'Switch to dark mode' : 'Switch to light mode'
   return (
-    <header className={'site-header' + (scrolled || open ? ' solid' : '')} onBlur={e => {
-      if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
-    }}>
-      <div className="wrap header-inner">
-        <a href="#home" aria-label="Christy Soni home" onClick={() => setOpen(false)}>
-          <span className="signature">Christy<span>✦</span></span>
-        </a>
-        <nav id="navigation" aria-label="Main" className={open ? 'expanded' : ''}>
-          {navigation.map(name => (
-            <a href={'#' + name.toLowerCase()} key={name}
-              aria-current={current === name.toLowerCase() ? 'location' : undefined}
-              onClick={() => setOpen(false)}>
-              {current === name.toLowerCase() && <motion.span layoutId="active-page" className="active-page" transition={{ type: 'spring', bounce: .14, duration: .48 }} />}
-              {name}
-            </a>
-          ))}
-          <a href="#contact" className="nav-contact" onClick={() => setOpen(false)}>Let’s Talk</a>
-        </nav>
-        <button className="theme-button" onClick={onToggle}
-          aria-label={light ? 'Switch to dark mode' : 'Switch to light mode'}
-          title={light ? 'Switch to dark mode' : 'Switch to light mode'}>
-          {light ? <Moon key="moon" /> : <Sun key="sun" />}
+    <header className="site-header">
+      <a className="wordmark" href="#home">Christy Soni</a>
+      {desk && <nav aria-label="Main"><Links current={current} /></nav>}
+      <div className="tools">
+        <button onClick={onAnimate} aria-label={motionLabel} title={motionLabel}>
+          {animate ? <Pause size={18} /> : <Play size={18} />}
         </button>
-        <a href="#contact" className="talk" onClick={() => setOpen(false)}>
-          Let’s Talk <ArrowUpRight size={18} />
-        </a>
-        <button ref={menu} className="menu-toggle" onClick={() => setOpen(!open)}
-          aria-controls="navigation" aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'}>
-          {open ? <X /> : <Menu />}
+        <button onClick={onTheme} aria-label={themeLabel} title={themeLabel}>
+          {light ? <Moon size={19} /> : <Sun size={19} />}
         </button>
       </div>
+      {animate && <span className="progress" ref={bar} />}
     </header>
   )
 }
 
 function Socials() {
   return (
-    <div className="socials">
-      {connect.map(({ label, icon: Icon, href }) => (
-        <a key={label} className="icon-link" href={href} title={label} aria-label={label}
-          target={href.startsWith('https') ? '_blank' : undefined} rel="noreferrer">
-          <Icon size={20} strokeWidth={1.85}/>
-        </a>
+    <ul className="socials">
+      {socials.map(([label, Icon, href]) => (
+        <li key={label}>
+          <a href={href} aria-label={label} title={label} rel="noreferrer"
+            target={href.startsWith('https') ? '_blank' : undefined}><Icon size={20} /></a>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }
 
-function Hero({ animate, toggle }) {
+function Hero({ live }) {
+  const section = useRef(null)
+  useScrollEffect(section, (el, past, height, { vh, now }) => {
+    const p = stage.hero = clamp(past / Math.max(1, height - vh))
+    const [photo, copy, facts, name] = ['.hero-photo', '.hero-copy', '.hero-facts', 'h1'].map(s => el.querySelector(s))
+    // The real photo takes over once the points have gathered, then hands back to them on scroll.
+    const arrived = stage.born ? ease(900, 1700, now - stage.born) : 0
+    photo.style.opacity = arrived * (1 - ease(.03, .24, p))
+    const out = ease(.12, .85, p)
+    el.querySelector('.hero-glow').style.opacity = .75 * (1 - out)
+    copy.style.transform = out ? `perspective(900px) translate3d(${-out * 120}px,0,${-out * 260}px) rotateY(${out * 48}deg)` : ''
+    facts.style.transform = out ? `perspective(900px) translate3d(${out * 120}px,0,${-out * 260}px) rotateY(${-out * 48}deg)` : ''
+    copy.style.opacity = facts.style.opacity = 1 - out
+    // Each letter flies past the camera on its own path.
+    name.querySelectorAll('i').forEach((letter, i) => {
+      const go = ease(.1 + (i * 5 % 11) * .035, .75 + (i * 3 % 7) * .035, p)
+      letter.style.transform = `translate3d(${(i - 5) * go * 34}px,${-go * (60 + i * 7 % 5 * 46)}px,${go * 760}px) rotateX(${go * (i % 2 ? 70 : -60)}deg) rotateY(${go * (i - 5) * 9}deg)`
+      letter.style.opacity = 1 - go * 1.15
+    })
+  }, live)
   return (
-    <section id="home" className="hero" data-section data-depth>
-      <div className="wrap hero-inner">
-        <div className="intro">
-          <p className="eyebrow">Hello, I’m</p>
-          <h1>Christy <span className="gradient">Soni.</span></h1>
-          <p className="role">AI/ML Engineer <span aria-hidden="true" /> Data Science Trainer</p>
-        </div>
-        <HeroPortrait />
-        <div className="hero-details">
-          <p className="intro-text">I build practical AI tools and teach people how to turn real data into working machine learning models.</p>
+    <section id="home" className="hero" ref={section}>
+      <div className="hero-stage" key={live ? 'live' : 'still'}>
+        <div className="hero-glow" />
+        <img className="hero-photo" src={portrait} width="650" height="1105" alt="Christy Soni smiling" fetchPriority="high" />
+        <h1 aria-label="Christy Soni">
+          {['Christy', 'Soni'].map(word => (
+            <span key={word} aria-hidden="true">{[...word].map((letter, i) => <i key={i}>{letter}</i>)}</span>
+          ))}
+        </h1>
+        <div className="hero-copy">
+          <p className="role">AI/ML engineer and data science trainer</p>
+          <p className="lede">I build practical AI tools and teach people how to turn real data into working machine learning models.</p>
           <div className="actions">
-            <a href="#projects" className="button primary">View Projects <ArrowRight size={19}/></a>
-            <a href="./Christy-Soni-CV.pdf" download className="button secondary">
-              <Download size={18}/> Download CV
-            </a>
+            <a className="button solid" href="#projects">View projects <ArrowRight size={18} /></a>
+            <a className="button" href="./Christy-Soni-CV.pdf" download><Download size={18} /> Download CV</a>
           </div>
+        </div>
+        <div className="hero-facts">
+          <p><strong>3+ years</strong> in data science, machine learning and training</p>
+          <p><strong>State winner</strong> Young Innovators Programme 4.0, Assistive Technologies</p>
           <Socials />
         </div>
-      </div>
-      <div className="wrap hero-foot">
-        <a href="#about" className="scroll-down"><span className="mouse" /> Scroll Down <ArrowDown size={14}/></a>
-        <button className="motion-control" onClick={toggle} aria-label={animate ? 'Pause animations' : 'Play animations'}
-          title={animate ? 'Pause animations' : 'Play animations'}>
-          {animate ? <Pause size={15} fill="currentColor"/> : <Play size={15} fill="currentColor"/>}
-        </button>
       </div>
     </section>
   )
@@ -140,62 +135,70 @@ function Hero({ animate, toggle }) {
 
 function Contact() {
   return (
-    <footer className="contact" id="contact" data-section>
-      <div className="wrap">
-        <p className="eyebrow">Get in touch</p>
-        <h2 data-depth>Let’s <span className="gradient">talk.</span></h2>
-        <p>Have an AI project in mind or a workshop to plan?</p>
-        <div className="contact-links">
-          <a href={'mailto:' + contact.email}><Mail />{contact.email}</a>
-          <a href={'tel:+91' + contact.phone}><Phone />+91 {contact.phone.slice(0, 5)} {contact.phone.slice(5)}</a>
-        </div>
-        <a href={contact.instagram} className="instagram-handle" target="_blank" rel="noreferrer">
-          <Instagram size={18}/> @quartz_chris_tal
+    <footer className="contact" id="contact">
+      <div className="contact-main">
+        <h2>Let’s talk.</h2>
+        <p className="lede">Have an AI project in mind or a workshop to plan?</p>
+        <a className="contact-link" href={'mailto:' + contact.email}><Mail />{contact.email}</a>
+        <a className="contact-link" href={'tel:+91' + contact.phone}>
+          <Phone />+91 {contact.phone.slice(0, 5)} {contact.phone.slice(5)}
         </a>
-        <div className="footer-row">
-          <span>© {new Date().getFullYear()} Christy Soni</span>
-          <Socials />
-          <a href="#home" className="back-top">Back to top <ArrowUp size={16}/></a>
-        </div>
+      </div>
+      <div className="contact-foot">
+        <span>© {new Date().getFullYear()} Christy Soni</span>
+        <Socials />
+        <a href="#home">Back to top <ArrowUp size={16} /></a>
       </div>
     </footer>
   )
 }
 
 export default function App() {
+  const desk = useMedia('(min-width: 900px)')
   const [light, setLight] = useState(document.documentElement.dataset.theme === 'light')
+  const [animate, setAnimate] = useState(!reduced.matches)
+  const [failed, setFailed] = useState(false)
+  const current = useCurrentSection()
+  const live = animate && !failed
+
+  useEffect(() => {
+    const update = e => setAnimate(!e.matches)
+    reduced.addEventListener('change', update)
+    return () => reduced.removeEventListener('change', update)
+  }, [])
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]').content = light ? '#ecd9e7' : '#74305f'
+  }, [light])
+
   function toggleTheme() {
     const theme = light ? 'dark' : 'light'
     document.documentElement.dataset.theme = theme
     try { localStorage.setItem('christy-theme', theme) } catch {}
     setLight(!light)
   }
+  // Pausing changes the page length, so keep the reader in the section they were in.
+  const place = useRef(null)
+  function toggleAnimation() {
+    place.current = current
+    setFailed(false)
+    setAnimate(!live)
+  }
   useEffect(() => {
-    document.querySelector('meta[name="theme-color"]').content = light ? '#ffffff' : '#101012'
-  }, [light])
-  const [animate, setAnimate] = useState(!preferences.matches)
-  useEffect(() => {
-    const handle = e => setAnimate(!e.matches)
-    preferences.addEventListener('change', handle)
-    return () => preferences.removeEventListener('change', handle)
-  }, [])
-  useScrollDepth(animate)
-  useEffect(() => {
-    document.documentElement.classList.toggle('paused', !animate)
+    if (place.current) document.getElementById(place.current).scrollIntoView({ behavior: 'instant' })
+    place.current = null
   }, [animate])
+
   return (
-    <MotionConfig reducedMotion={animate ? 'user' : 'always'}>
-      {animate && <SakuraRain count={19} wind={.28} speed={.5} size={[10,24]}
-        colors={light ? ['#e2a580', '#c3a26a', '#e4ae99'] : ['#f7d7aa', '#eed7b9', '#f2b9b5']}
-        opacity={[.22,.64]} zIndex={1} />}
+    <div className={live ? 'site live' : 'site'}>
       <a className="skip" href="#about">Skip introduction</a>
-      {animate && <ScrollSculpture light={light} />}
-      <Header light={light} onToggle={toggleTheme} />
+      {live && <Field light={light} desk={desk} onFail={() => setFailed(true)} />}
+      <Header {...{ light, desk, current }} onTheme={toggleTheme} animate={live} onAnimate={toggleAnimation} />
       <main>
-        <Hero animate={animate} toggle={() => setAnimate(!animate)} />
-        <Sections animate={animate} />
+        <Hero live={live} />
+        <Sections live={live} desk={desk} />
       </main>
       <Contact />
-    </MotionConfig>
+      {!desk && <nav className="dock" aria-label="Main"><Links current={current} dock /></nav>}
+    </div>
   )
 }

@@ -9,11 +9,11 @@ Run `npm run build` and serve the contents of `dist` on a static web host. Use `
 ## Editing the portfolio
 
 - `src/content.js` contains the CV details, projects, skills, and contact information.
-- `src/HeroPortrait.jsx` displays one portrait. Its SVG clipping path follows the supplied photo. A different portrait will need a matching outline.
-- `src/PortraitStage.jsx` contains the four other photos, in the About gallery.
+- `src/styles.css` contains the theme colors, all taken from the hero photo, and the shared styles. The header and hero both use `--hero`.
+- `src/desktop.css` (900px and wider) and `src/mobile.css` (narrower) give each layout its own look.
+- `src/App.jsx` contains the header, phone dock, hero and contact section. `src/Sections.jsx` contains everything between.
+- `src/Field.jsx` draws the WebGL points behind the page. `src/shapes.js` defines the shapes they form, and `src/motion.js` runs the scroll effects.
+- `src/assets` contains the web-ready photos. The originals are in `images`. To change the hero photo, replace `portrait.webp` and `portrait-small.webp` with a cutout on a transparent background, then update the colors in `src/styles.css` and `src/Field.jsx`.
 - `public/Christy-Soni-CV.pdf` is the file linked by Download CV.
-- `src/styles.css` contains theme colors, typography and responsive layout rules.
-- `src/ScrollSculpture.jsx` draws the animated surfaces. `src/useScrollDepth.js` and `src/depth.css` control the depth of page elements.
 
-The sun or moon button changes the theme and saves the preference in the browser. The pause button stops the scroll effects and petals. Visitors who prefer reduced motion start with animation disabled.
-"# christysoni" 
+Animations start paused for visitors whose device asks for reduced motion. The button in the header plays or pauses them.

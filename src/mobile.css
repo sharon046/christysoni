@@ -1,0 +1,170 @@
+/* Phones and tablets: tall condensed type, stacked cards, swipes and a thumb dock. */
+@media (max-width: 899.98px) {
+  :root { --gutter: clamp(18px, 5vw, 48px); --header: 60px; font-size: 16.5px }
+  h2 { font-size: clamp(46px, 13.6vw, 104px); font-weight: 880; font-stretch: 66%; line-height: .94; letter-spacing: -.015em }
+  .site { padding-bottom: calc(76px + env(safe-area-inset-bottom)) ; background: linear-gradient(transparent 80%, var(--hero) 80%) }
+  .live.site { background: none }
+
+  .site-header { padding-inline: var(--gutter) calc(var(--gutter) - 10px) }
+  .wordmark { font-stretch: 70%; font-weight: 880; font-size: 25px }
+
+  .dock {
+    position: fixed;
+    z-index: 20;
+    left: 50%;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    display: flex;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--petal);
+    color: var(--plum-ink);
+    box-shadow: 0 10px 30px #0006;
+  }
+  .dock a { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: clamp(42px, 13vw, 58px); height: 48px; border-radius: 13px }
+  .dock a span { display: none; font-weight: 750; font-size: 14px; font-stretch: 85% }
+  .dock [aria-current] { background: #74305f; color: #fff; padding-inline: 14px }
+  .dock [aria-current] span { display: inline }
+
+  .live .hero { height: 150svh }
+  .hero-stage { min-height: 540px; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--gutter) calc(88px + env(safe-area-inset-bottom)) }
+  /* Centred with a margin, not a transform: Field.jsx reads the layout position. */
+  .hero-photo { --h: min(74svh, 128vw); height: var(--h); left: 50%; margin-left: calc(var(--h) * -.294); top: calc(var(--header) + 6px) }
+  .hero-glow { width: 120vw; height: 120vw; left: -10vw; top: var(--header) }
+  h1 { position: relative; font-size: min(33.5vw, 19svh); font-weight: 900; font-stretch: 62%; line-height: .8; letter-spacing: -.035em; margin-bottom: .13em }
+  h1 span { display: block }
+  .hero-copy { position: relative }
+  .role { font-size: clamp(19px, 5.3vw, 32px); font-weight: 780; font-stretch: 80%; line-height: 1.15; margin-bottom: 6px }
+  .hero-copy .lede { font-size: clamp(15px, 4vw, 20px); line-height: 1.42; max-width: 32em; margin-bottom: 16px }
+  .hero .button { flex: 1 1 auto; min-height: 50px; padding-inline: 14px; font-stretch: 88%; max-width: 280px }
+  .hero-facts { position: absolute; right: var(--gutter); top: calc(var(--header) + 4svh); width: 30% }
+  .hero-facts > * { display: none }
+
+  .about { padding: 80px 0 64px }
+  .about-copy { padding-inline: var(--gutter) }
+  .about h2 { margin-bottom: 22px }
+  .about p { max-width: 36em }
+  .about p + p { margin-top: 14px }
+  .photo-strip {
+    display: flex;
+    gap: 14px;
+    margin-top: 34px;
+    padding: 0 calc(50% - min(34vw, 170px)) 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .photo-strip::-webkit-scrollbar { display: none }
+  .photo-strip li { flex: none; width: min(68vw, 340px); scroll-snap-align: center }
+  .photo-strip img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 18px }
+  @supports (animation-timeline: view(inline)) {
+    .live .photo-strip li { perspective: 800px }
+    .live .photo-strip img { animation: swing linear both; animation-timeline: view(inline) }
+    @keyframes swing {
+      0% { transform: rotateY(-38deg) scale(.86) }
+      50% { transform: none }
+      100% { transform: rotateY(38deg) scale(.86) }
+    }
+  }
+
+  .experience { padding: 70px var(--gutter) }
+  .experience-head { min-height: 38svh }
+  .site:not(.live) .experience-head { min-height: 0; margin-bottom: 30px }
+  .jobs { display: grid; gap: 12px }
+  .job { background: var(--surface); border-radius: 18px }
+  .job button { position: relative; display: grid; gap: 6px; width: 100%; padding: 20px 56px 20px 20px; text-align: left; font-size: clamp(23px, 6.4vw, 34px); font-weight: 820; font-stretch: 76%; line-height: 1.05 }
+  .job button svg { position: absolute; right: 18px; top: 50%; margin-top: -12px; transition: transform .3s }
+  .job [aria-expanded='true'] svg { transform: rotate(180deg) }
+  .job .dates, .job .company { font-size: 15px; font-stretch: 100%; line-height: 1.3 }
+  .job .company { font-weight: 500; color: var(--muted) }
+  .job-more { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .35s cubic-bezier(.2,.8,.2,1) }
+  .job-more[inert] { grid-template-rows: 0fr }
+  .job-more > div { overflow: hidden }
+  .job-more ul { padding: 0 20px 20px }
+  .job-more li { padding: 12px 0; border-top: 1px solid var(--line); line-height: 1.5 }
+  .education { margin-top: 44px }
+  .education h3 { font-size: 30px; font-stretch: 72%; font-weight: 850; margin-bottom: 14px }
+  .education ul { display: grid; gap: 12px }
+  .education li { display: grid; gap: 3px; padding: 18px 20px; background: var(--surface); border-radius: 18px }
+  .education strong { font-size: 19px; line-height: 1.25 }
+
+  .projects { padding: 70px var(--gutter) }
+  .projects h2 { margin-bottom: 26px }
+  .project-list { display: grid; gap: 18px }
+  .project-list li { position: sticky; top: calc(var(--header) + 12px) }
+  .project-list li:nth-child(2) { top: calc(var(--header) + 22px) }
+  .project-list li:nth-child(3) { top: calc(var(--header) + 32px) }
+  .project { border-radius: 22px; transform-origin: 50% 0; will-change: transform }
+  .project .project-art { height: clamp(140px, 27svh, 300px); padding: 14px 14px 0 }
+  .project-copy { padding: 14px 20px 22px }
+  .project h3 { font-size: clamp(30px, 8.6vw, 50px); font-weight: 880; font-stretch: 68%; line-height: .96; margin-bottom: 10px }
+  .project p { font-size: 15.5px; line-height: 1.45 }
+  .project .tags { margin-top: 12px; font-size: 15px }
+
+  .skills { padding: 80px 0 70px }
+  .skills h2 { padding-inline: var(--gutter); margin-bottom: 28px }
+  .skill-tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px var(--gutter); overscroll-behavior-x: contain }
+  .skill-tabs::-webkit-scrollbar { display: none }
+  .skill-tabs button { flex: none; min-height: 46px; padding: 0 16px; border-radius: 12px; background: var(--surface); font-weight: 650; font-size: 15.5px }
+  .skill-tabs [aria-selected='true'] { background: var(--pink); color: var(--bg) }
+  .skill-words { min-height: min(500px, 118vw); padding: 26px var(--gutter) 0; font-size: clamp(33px, 9.6vw, 62px); font-weight: 860; font-stretch: 66%; line-height: 1.16 }
+  .live .skill-words li { animation: flip .5s calc(var(--i) * 45ms) cubic-bezier(.2,.8,.2,1) both; transform-origin: 0 100% }
+  @keyframes flip { from { opacity: 0; transform: perspective(600px) translateY(24px) rotateX(-70deg) } }
+
+  .recognition { padding: 70px var(--gutter); background: var(--petal); color: var(--plum-ink) }
+  .recognition h2 { font-size: clamp(42px, 12vw, 92px) }
+  .awards { display: grid; gap: 26px; margin: 36px 0 46px }
+  .awards h3 { font-size: 27px; font-weight: 850; font-stretch: 74%; margin-bottom: 6px }
+  .awards li:first-child h3 { font-size: clamp(36px, 10vw, 60px); line-height: .98; color: #a12f6c }
+  .certificates h3 { font-size: 30px; font-weight: 850; font-stretch: 72%; margin-bottom: 10px }
+  .certificates li { display: grid; padding: 14px 0; border-top: 1px solid #35132b40 }
+
+  .contact { min-height: calc(100svh - 80px); display: flex; flex-direction: column; background: var(--hero); padding: 90px var(--gutter) 20px }
+  .contact h2 { font-size: min(27vw, 190px); margin-bottom: 14px }
+  .contact .lede { font-size: 19px; line-height: 1.4; margin-bottom: 26px }
+  .contact-link { min-height: 54px; font-size: clamp(18px, 5.3vw, 30px); font-stretch: 86% }
+  .contact-foot { margin-top: auto; padding-top: 60px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; font-size: 15px }
+  .live .contact-foot { padding-top: 200px } /* room for the network */
+  .contact-foot .socials { order: -1; width: 100%; margin-left: -12px }
+}
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .education ul { grid-template-columns: repeat(3, 1fr) }
+  .project { display: grid; grid-template-columns: 1fr 1fr; align-items: center }
+  .project h3 { font-size: min(5.6vw, 44px) }
+  .awards { grid-template-columns: 1fr 1fr }
+  .awards li:first-child { grid-column: 1 / -1 }
+  .hero-photo { --h: min(78svh, 100vw) }
+}
+/* Shorter phones: keep the name below her face. */
+@media (max-width: 599.98px) and (min-height: 620px) and (max-height: 719.98px) {
+  h1 { font-size: min(33.5vw, 17svh) }
+  .hero-copy .lede { display: none }
+  .role { margin-bottom: 14px }
+}
+@media (max-width: 899.98px) and (max-height: 619.98px) {
+  h1 { font-size: min(20vw, 24svh); line-height: 1; white-space: nowrap }
+  .hero-photo { mask-image: linear-gradient(#000 44%, #0006 58%, transparent 76%) }
+  h1 span { display: inline }
+  h1 span + span { margin-left: .16em }
+}
+/* Landscape phones: photo beside the name. */
+@media (max-width: 899.98px) and (max-height: 540px) {
+  .hero-stage { min-height: 340px; padding-bottom: 76px }
+  .hero-photo { mask-image: none; --h: 118svh; left: 76%; top: var(--header) }
+  .hero-glow { left: 46vw; width: 60vw; height: 110svh }
+  .hero-copy { width: 56% }
+  .hero-copy .lede { display: none }
+  h1 { font-size: min(13vw, 32svh) }
+  .role { margin-bottom: 14px }
+  .project-list li { position: static }
+}
+@media (max-width: 345px) {
+  .dock [aria-current] span { display: none }
+  .dock a { min-width: 44px }
+  .actions { gap: 8px }
+  .hero .button { padding-inline: 9px; gap: 6px; font-size: 14px }
+}
+@media (max-width: 899.98px) and (max-height: 620px) {
+  .project-list li { position: static }
+}
